@@ -1,0 +1,36 @@
+# ===== Dependências =====
+node_modules/
+
+# ===== Variáveis de ambiente e segredos =====
+# Senha do MySQL, chaves do gateway de pagamento, JWT etc.
+.env
+.env.*
+!.env.example
+
+# ===== Certificados e chaves privadas =====
+*.pem
+*.key
+
+# ===== Backups do banco (podem conter dados reais) =====
+backups/
+dumps/
+
+# ===== Uploads feitos pelo site =====
+uploads/
+
+# ===== Build e saída gerada =====
+dist/
+build/
+
+# ===== Logs =====
+logs/
+*.log
+npm-debug.log*
+
+# ===== Testes =====
+coverage/
+
+# ===== Sistema operacional =====
+Thumbs.db
+desktop.ini
+.DS_Store
