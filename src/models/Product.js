@@ -54,9 +54,15 @@ Product.init(
             allowNull: false,
             defaultValue: 'un',
         },
+        trackStock: {
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: true,
+        },
         stockQuantity: {
             type: DataTypes.DECIMAL(10, 2),
-            allowNull: true,
+            allowNull: false,
+            defaultValue: '0.00'
         },
         minOrderQuantity: {
             type: DataTypes.DECIMAL(10, 2),
