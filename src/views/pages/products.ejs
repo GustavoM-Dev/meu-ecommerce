@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>
+        <%= title %>
+    </title>
+</head>
+
+<body>
+    <h1>
+        <%= title %>
+    </h1>
+
+    <% if (category && category.subcategories.length> 0) { %>
+        <p>Subcategorias:
+            <% for (const sub of category.subcategories) { %>
+                <a href="/categorias/<%= sub.slug %>">
+                    <%= sub.name %>
+                </a>
+                <% } %>
+        </p>
+        <% } %>
+
+            <% if (products.length===0) { %>
+                <p>Nenhum produto encontrado.</p>
+                <% } %>
+
+                    <ul>
+                        <% for (const product of products) { %>
+                            <li>
+                                <a href="/produtos/<%= product.slug %>">
+                                    <%= product.name %>
+                                </a>
+                                — <%= product.priceFormatted %> / <%= product.unit %>
+                                        <% if (!product.isAvailable) { %>(esgotado)<% } %>
+                            </li>
+                            <% } %>
+                    </ul>
+
+                    <p>Página <%= pagination.page %> de <%= pagination.totalPages %> (<%= pagination.totalItems %>
+                                    itens)</p>
+                    <% if (pagination.page> 1) { %><a
+                            href="<%= basePath %>?pagina=<%= pagination.page - 1 %>">Anterior</a>
+                        <% } %>
+                            <% if (pagination.page < pagination.totalPages) { %><a
+                                    href="<%= basePath %>?pagina=<%= pagination.page + 1 %>">Próxima</a>
+                                <% } %>
+</body>
+
+</html>
