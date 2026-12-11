@@ -2,51 +2,63 @@
 <html lang="pt-BR">
 
 <head>
-    <meta charset="UTF-8">
-    <title>
-        <%= title %>
-    </title>
+    <%- include('../partials/head') %>
 </head>
 
 <body>
-    <h1>
-        <%= title %>
-    </h1>
+    <%- include('../partials/header') %>
 
-    <% if (category && category.subcategories.length> 0) { %>
-        <p>Subcategorias:
-            <% for (const sub of category.subcategories) { %>
-                <a href="/categorias/<%= sub.slug %>">
-                    <%= sub.name %>
-                </a>
-                <% } %>
-        </p>
-        <% } %>
+    <main id="conteudo" class="main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Você está em">
+                <ol class="breadcrumb__list">
+                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Início</a></li>
+                    <% if (locals.category) { %>
+                        <li class="breadcrumb__item"><a class="breadcrumb__link" href="/produtos">Produtos</a></li>
+                        <li class="breadcrumb__item" aria-current="page"><%= locals.category.name %></li>
+                    <% } else { %>
+                        <li class="breadcrumb__item" aria-current="page">Produtos</li>
+                    <% } %>
+                </ol>
+            </nav>
 
-            <% if (products.length===0) { %>
-                <p>Nenhum produto encontrado.</p>
-                <% } %>
+            <header class="page-header">
+                <h1 class="page-header__title"><%= title %></h1>
+                <p class="page-header__subtitle">
+                    <% if (pagination.totalItems === 1) { %>1 produto encontrado<% } else { %><%= pagination.totalItems %> produtos encontrados<% } %>
+                </p>
+            </header>
 
-                    <ul>
-                        <% for (const product of products) { %>
-                            <li>
-                                <a href="/produtos/<%= product.slug %>">
-                                    <%= product.name %>
-                                </a>
-                                — <%= product.priceFormatted %> / <%= product.unit %>
-                                        <% if (!product.isAvailable) { %>(esgotado)<% } %>
-                            </li>
-                            <% } %>
-                    </ul>
-
-                    <p>Página <%= pagination.page %> de <%= pagination.totalPages %> (<%= pagination.totalItems %>
-                                    itens)</p>
-                    <% if (pagination.page> 1) { %><a
-                            href="<%= basePath %>?pagina=<%= pagination.page - 1 %>">Anterior</a>
+            <% if (locals.category && Array.isArray(locals.category.subcategories) && locals.category.subcategories.length > 0) { %>
+                <nav class="chips" aria-label="Subcategorias">
+                    <ul class="chips__list">
+                        <% for (const sub of locals.category.subcategories) { %>
+                            <li><a class="chips__link" href="/categorias/<%= sub.slug %>"><%= sub.name %></a></li>
                         <% } %>
-                            <% if (pagination.page < pagination.totalPages) { %><a
-                                    href="<%= basePath %>?pagina=<%= pagination.page + 1 %>">Próxima</a>
-                                <% } %>
+                    </ul>
+                </nav>
+            <% } %>
+
+            <% if (products.length === 0) { %>
+                <div class="empty-state">
+                    <p class="empty-state__text">Nenhum produto encontrado.</p>
+                    <a class="button button--primary" href="/produtos">Ver todos os produtos</a>
+                </div>
+            <% } else { %>
+                <ul class="product-grid">
+                    <% for (const product of products) { %>
+                        <li class="product-grid__item">
+                            <%- include('../partials/product-card', { product }) %>
+                        </li>
+                    <% } %>
+                </ul>
+            <% } %>
+
+            <%- include('../partials/pagination', { basePath, pagination }) %>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
 </body>
 
 </html>

@@ -1,0 +1,12 @@
+<%#
+  Cabeçalho do documento (<head>).
+  Usa locals.title (enviado por todas as rotas). Todo JS é carregado com defer,
+  nunca inline, por causa da Content Security Policy.
+%>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= locals.title ? locals.title + ' | JKJ Componentes Eletrônicos' : 'JKJ Componentes Eletrônicos' %></title>
+<meta name="description" content="JKJ Componentes Eletrônicos: capacitores, resistores, circuitos integrados, transistores, sensores, fontes, cabos e mais.">
+<meta name="theme-color" content="#0b4f6c">
+<link rel="stylesheet" href="/css/main.css">
+<script src="/js/menu.js" defer></script>

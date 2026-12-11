@@ -1,0 +1,41 @@
+<%#
+  Card de produto da listagem.
+  Uso: include('../partials/product-card', { product })
+  product: { name, slug, sku, manufacturer, unit, priceFormatted, isAvailable, category: { name, slug } }
+%>
+<% const cardUnitLabels = { un: 'un', m: 'metro', kit: 'kit' }; %>
+<article class="product-card">
+    <a class="product-card__media" href="/produtos/<%= product.slug %>" tabindex="-1" aria-hidden="true">
+        <svg class="product-card__placeholder" viewBox="0 0 48 48" focusable="false">
+            <rect x="14" y="14" width="20" height="20" rx="2" fill="currentColor" opacity=".85" />
+            <path d="M19 8v6M24 8v6M29 8v6M19 34v6M24 34v6M29 34v6M8 19h6M8 24h6M8 29h6M34 19h6M34 24h6M34 29h6"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+    </a>
+
+    <div class="product-card__body">
+        <% if (product.category) { %>
+            <a class="product-card__category" href="/categorias/<%= product.category.slug %>"><%= product.category.name %></a>
+        <% } %>
+
+        <h2 class="product-card__title">
+            <a class="product-card__link" href="/produtos/<%= product.slug %>"><%= product.name %></a>
+        </h2>
+
+        <p class="product-card__meta">
+            SKU <%= product.sku %><% if (product.manufacturer) { %> · <%= product.manufacturer %><% } %>
+        </p>
+
+        <div class="product-card__footer">
+            <p class="product-card__price">
+                <%= product.priceFormatted %>
+                <span class="product-card__unit">/ <%= cardUnitLabels[product.unit] || product.unit %></span>
+            </p>
+            <% if (product.isAvailable) { %>
+                <span class="badge badge--success">Disponível</span>
+            <% } else { %>
+                <span class="badge badge--muted">Esgotado</span>
+            <% } %>
+        </div>
+    </div>
+</article>

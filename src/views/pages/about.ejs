@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <%#
+      Rota esperada: GET /sobre
+      Recebe: title
+      Textos institucionais ainda a preencher com o cliente.
+    %>
+    <main id="conteudo" class="main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Você está em">
+                <ol class="breadcrumb__list">
+                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Início</a></li>
+                    <li class="breadcrumb__item" aria-current="page">Sobre</li>
+                </ol>
+            </nav>
+
+            <header class="page-header">
+                <h1 class="page-header__title">Sobre a JKJ</h1>
+                <p class="page-header__subtitle">Componentes eletrônicos para projetos, manutenção e produção.</p>
+            </header>
+
+            <div class="prose">
+                <section class="prose__section" aria-labelledby="historia-titulo">
+                    <h2 id="historia-titulo">Nossa história</h2>
+                    <p>[a preencher]</p>
+                </section>
+
+                <section class="prose__section" aria-labelledby="oferecemos-titulo">
+                    <h2 id="oferecemos-titulo">O que oferecemos</h2>
+                    <p>
+                        Trabalhamos com capacitores, resistores, circuitos integrados, transistores, reguladores,
+                        fontes, sensores, adaptadores e cabos, além de serviços técnicos.
+                    </p>
+                    <p>[a preencher]</p>
+                </section>
+
+                <section class="prose__section" aria-labelledby="atendimento-titulo">
+                    <h2 id="atendimento-titulo">Onde estamos</h2>
+                    <p>Endereço: [a preencher]</p>
+                    <p>Horário de atendimento: [a preencher]</p>
+                </section>
+            </div>
+
+            <div class="cta cta--boxed">
+                <h2 class="cta__title">Precisa de ajuda para escolher um componente?</h2>
+                <a class="button button--primary" href="/contato">Fale com a gente</a>
+            </div>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

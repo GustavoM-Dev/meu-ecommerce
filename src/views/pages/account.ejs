@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <%#
+      Rota esperada: GET /conta
+      Formulários: POST /conta/entrar (email, password)
+                   POST /conta/cadastrar (name, email, password, passwordConfirmation)
+                   POST /conta/sair (quando logado)
+      Recebe: title
+      Opcionais:
+        locals.user      ({ name, email }) usuário logado
+        locals.errors    (lista de textos) erros de login/cadastro
+        locals.values    ({ name, email }) para manter o que foi digitado (nunca a senha)
+        locals.csrfToken
+    %>
+    <% const values = locals.values || {}; %>
+
+    <main id="conteudo" class="main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Você está em">
+                <ol class="breadcrumb__list">
+                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Início</a></li>
+                    <li class="breadcrumb__item" aria-current="page">Minha conta</li>
+                </ol>
+            </nav>
+
+            <header class="page-header">
+                <h1 class="page-header__title">Minha conta</h1>
+            </header>
+
+            <% if (Array.isArray(locals.errors) && locals.errors.length > 0) { %>
+                <div class="alert alert--error" role="alert">
+                    <ul class="alert__list">
+                        <% for (const error of locals.errors) { %>
+                            <li><%= error %></li>
+                        <% } %>
+                    </ul>
+                </div>
+            <% } %>
+
+            <% if (locals.user) { %>
+                <section class="card" aria-labelledby="perfil-titulo">
+                    <h2 class="card__title" id="perfil-titulo">Olá, <%= locals.user.name %></h2>
+                    <p>Você está conectado como <strong><%= locals.user.email %></strong>.</p>
+                    <div class="card__actions">
+                        <a class="button button--primary" href="/carrinho">Ver carrinho</a>
+                        <form action="/conta/sair" method="post">
+                            <% if (locals.csrfToken) { %>
+                                <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                            <% } %>
+                            <button class="button button--outline" type="submit">Sair</button>
+                        </form>
+                    </div>
+                </section>
+            <% } else { %>
+                <div class="two-columns two-columns--equal">
+                    <section class="card" aria-labelledby="entrar-titulo">
+                        <h2 class="card__title" id="entrar-titulo">Entrar</h2>
+                        <p class="card__text">Já tem cadastro? Acesse com seu e-mail e senha.</p>
+
+                        <form class="form" action="/conta/entrar" method="post">
+                            <% if (locals.csrfToken) { %>
+                                <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                            <% } %>
+
+                            <div class="field">
+                                <label class="field__label" for="entrar-email">E-mail</label>
+                                <input class="field__input" type="email" id="entrar-email" name="email"
+                                    value="<%= values.email || '' %>" autocomplete="username" maxlength="150" required>
+                            </div>
+
+                            <div class="field">
+                                <label class="field__label" for="entrar-senha">Senha</label>
+                                <input class="field__input" type="password" id="entrar-senha" name="password"
+                                    autocomplete="current-password" required>
+                            </div>
+
+                            <button class="button button--primary" type="submit">Entrar</button>
+                        </form>
+                    </section>
+
+                    <section class="card" aria-labelledby="cadastrar-titulo">
+                        <h2 class="card__title" id="cadastrar-titulo">Criar conta</h2>
+                        <p class="card__text">Ainda não tem cadastro? Leva menos de um minuto.</p>
+
+                        <form class="form" action="/conta/cadastrar" method="post">
+                            <% if (locals.csrfToken) { %>
+                                <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                            <% } %>
+
+                            <div class="field">
+                                <label class="field__label" for="cadastro-nome">Nome completo</label>
+                                <input class="field__input" type="text" id="cadastro-nome" name="name"
+                                    value="<%= values.name || '' %>" autocomplete="name" maxlength="100" required>
+                            </div>
+
+                            <div class="field">
+                                <label class="field__label" for="cadastro-email">E-mail</label>
+                                <input class="field__input" type="email" id="cadastro-email" name="email"
+                                    autocomplete="email" maxlength="150" required>
+                            </div>
+
+                            <div class="field">
+                                <label class="field__label" for="cadastro-senha">Senha</label>
+                                <input class="field__input" type="password" id="cadastro-senha" name="password"
+                                    autocomplete="new-password" minlength="8" aria-describedby="cadastro-senha-dica"
+                                    required>
+                                <p class="field__hint" id="cadastro-senha-dica">Mínimo de 8 caracteres.</p>
+                            </div>
+
+                            <div class="field">
+                                <label class="field__label" for="cadastro-confirmacao">Confirme a senha</label>
+                                <input class="field__input" type="password" id="cadastro-confirmacao"
+                                    name="passwordConfirmation" autocomplete="new-password" minlength="8" required>
+                            </div>
+
+                            <button class="button button--accent" type="submit">Criar conta</button>
+                        </form>
+                    </section>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

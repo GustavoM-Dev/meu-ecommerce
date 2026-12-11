@@ -1,0 +1,38 @@
+<%#
+  Paginação.
+  Uso: include('../partials/pagination', { basePath, pagination })
+  pagination: { page, totalPages, totalItems }
+  Mostra a primeira, a última e até 2 páginas de cada lado da atual.
+%>
+<% if (pagination && pagination.totalPages > 1) { %>
+    <%
+        const current = pagination.page;
+        const last = pagination.totalPages;
+        const pages = [];
+        for (let n = 1; n <= last; n++) {
+            if (n === 1 || n === last || Math.abs(n - current) <= 2) pages.push(n);
+            else if (pages[pages.length - 1] !== '…') pages.push('…');
+        }
+    %>
+    <nav class="pagination" aria-label="Paginação">
+        <ul class="pagination__list">
+            <% if (current > 1) { %>
+                <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= current - 1 %>" rel="prev">Anterior</a></li>
+            <% } %>
+
+            <% for (const n of pages) { %>
+                <% if (n === '…') { %>
+                    <li><span class="pagination__gap" aria-hidden="true">…</span></li>
+                <% } else if (n === current) { %>
+                    <li><span class="pagination__link pagination__link--current" aria-current="page"><span class="visually-hidden">Página </span><%= n %></span></li>
+                <% } else { %>
+                    <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= n %>"><span class="visually-hidden">Página </span><%= n %></a></li>
+                <% } %>
+            <% } %>
+
+            <% if (current < last) { %>
+                <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= current + 1 %>" rel="next">Próxima</a></li>
+            <% } %>
+        </ul>
+    </nav>
+<% } %>

@@ -2,44 +2,145 @@
 <html lang="pt-BR">
 
 <head>
-    <meta charset="UTF-8">
-    <title>
-        <%= title %>
-    </title>
+    <%- include('../partials/head') %>
 </head>
 
 <body>
-    <p><a href="/categorias/<%= product.category.slug %>">
-            <%= product.category.name %>
-        </a></p>
-    <h1>
-        <%= product.name %>
-    </h1>
-    <p>SKU: <%= product.sku %>
-    </p>
-    <p>
-        <%= product.priceFormatted %> / <%= product.unit %>
-    </p>
-    <p>
-        <%= product.isAvailable ? 'Disponível' : 'Esgotado' %>
-    </p>
+    <%- include('../partials/header') %>
 
-    <% if (product.description) { %>
-        <p>
-            <%= product.description %>
-        </p>
-        <% } %>
+    <%
+        const unitLabels = { un: 'un', m: 'metro', kit: 'kit' };
+        const quantityLabels = { un: 'unidades', m: 'metros', kit: 'kits' };
+        const isService = product.type === 'service';
+        const specs = product.specifications && typeof product.specifications === 'object'
+            ? Object.entries(product.specifications)
+            : [];
+    %>
 
-            <% if (product.specifications && typeof product.specifications==='object' ) { %>
-                <h2>Especificações</h2>
-                <ul>
-                    <% for (const [key, value] of Object.entries(product.specifications)) { %>
-                        <li>
-                            <%= key %>: <%= value %>
+    <main id="conteudo" class="main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Você está em">
+                <ol class="breadcrumb__list">
+                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Início</a></li>
+                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/produtos">Produtos</a></li>
+                    <% if (product.category) { %>
+                        <li class="breadcrumb__item">
+                            <a class="breadcrumb__link" href="/categorias/<%= product.category.slug %>"><%= product.category.name %></a>
                         </li>
+                    <% } %>
+                    <li class="breadcrumb__item" aria-current="page"><%= product.name %></li>
+                </ol>
+            </nav>
+
+            <article class="product">
+                <div class="product__media">
+                    <svg class="product__placeholder" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                        <rect x="14" y="14" width="20" height="20" rx="2" fill="currentColor" opacity=".85" />
+                        <path d="M19 8v6M24 8v6M29 8v6M19 34v6M24 34v6M29 34v6M8 19h6M8 24h6M8 29h6M34 19h6M34 24h6M34 29h6"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+
+                <div class="product__info">
+                    <% if (product.category) { %>
+                        <a class="product__category" href="/categorias/<%= product.category.slug %>"><%= product.category.name %></a>
+                    <% } %>
+
+                    <h1 class="product__title"><%= product.name %></h1>
+
+                    <dl class="product__meta">
+                        <div class="product__meta-item">
+                            <dt>SKU</dt>
+                            <dd><%= product.sku %></dd>
+                        </div>
+                        <% if (product.manufacturer) { %>
+                            <div class="product__meta-item">
+                                <dt>Fabricante</dt>
+                                <dd><%= product.manufacturer %></dd>
+                            </div>
                         <% } %>
-                </ul>
-                <% } %>
+                        <% if (product.manufacturerPartNumber) { %>
+                            <div class="product__meta-item">
+                                <dt>Código do fabricante</dt>
+                                <dd><%= product.manufacturerPartNumber %></dd>
+                            </div>
+                        <% } %>
+                    </dl>
+
+                    <div class="product__buy">
+                        <p class="product__price">
+                            <%= product.priceFormatted %>
+                            <span class="product__unit">/ <%= unitLabels[product.unit] || product.unit %></span>
+                        </p>
+
+                        <% if (product.isAvailable) { %>
+                            <p class="badge badge--success">Disponível</p>
+
+                            <%# Envia apenas o identificador e a quantidade. O preço é sempre definido pelo servidor. %>
+                            <form class="buy-form" action="/carrinho/itens" method="post">
+                                <% if (locals.csrfToken) { %>
+                                    <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                                <% } %>
+                                <input type="hidden" name="productId" value="<%= product.id %>">
+
+                                <div class="field buy-form__quantity">
+                                    <label class="field__label" for="quantidade">
+                                        Quantidade (<%= quantityLabels[product.unit] || product.unit %>)
+                                    </label>
+                                    <input class="field__input" type="number" id="quantidade" name="quantity"
+                                        value="1" min="1" max="9999" step="1" inputmode="numeric" required>
+                                </div>
+
+                                <button class="button button--accent buy-form__submit" type="submit">
+                                    <%= isService ? 'Contratar serviço' : 'Adicionar ao carrinho' %>
+                                </button>
+                            </form>
+                        <% } else { %>
+                            <p class="badge badge--muted">Esgotado</p>
+                            <p class="product__notice">
+                                Este item está indisponível no momento.
+                                <a href="/contato">Fale com a gente</a> para saber a previsão.
+                            </p>
+                        <% } %>
+                    </div>
+                </div>
+            </article>
+
+            <% if (product.description) { %>
+                <section class="product-section" aria-labelledby="descricao-titulo">
+                    <h2 class="product-section__title" id="descricao-titulo">Descrição</h2>
+                    <%# Texto simples: pre-line no CSS preserva as quebras de linha sem usar HTML. %>
+                    <p class="product-section__text"><%= product.description %></p>
+                </section>
+            <% } %>
+
+            <% if (specs.length > 0 || product.weightGrams != null) { %>
+                <section class="product-section" aria-labelledby="especificacoes-titulo">
+                    <h2 class="product-section__title" id="especificacoes-titulo">Especificações</h2>
+                    <div class="table-wrapper">
+                        <table class="spec-table">
+                            <tbody>
+                                <% for (const [key, value] of specs) { %>
+                                    <tr>
+                                        <th scope="row"><%= key %></th>
+                                        <td><%= value !== null && typeof value === 'object' ? JSON.stringify(value) : value %></td>
+                                    </tr>
+                                <% } %>
+                                <% if (product.weightGrams != null) { %>
+                                    <tr>
+                                        <th scope="row">Peso</th>
+                                        <td><%= Number(product.weightGrams).toLocaleString('pt-BR') %> g</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            <% } %>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
 </body>
 
 </html>

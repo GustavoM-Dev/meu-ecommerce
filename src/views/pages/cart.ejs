@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <%#
+      Rota esperada: GET /carrinho
+      Formulários: POST /carrinho/itens/:productId/atualizar (quantity)
+                   POST /carrinho/itens/:productId/remover
+      Recebe: title
+      Opcionais:
+        locals.cart = {
+          items: [{ product: { id, name, slug, sku, unit, priceFormatted, isAvailable }, quantity, subtotalFormatted }],
+          totalFormatted,
+          itemCount
+        }
+        locals.csrfToken
+      Todos os valores (subtotal e total) vêm prontos do servidor.
+    %>
+    <%
+        const unitLabels = { un: 'un', m: 'metro', kit: 'kit' };
+        const cart = locals.cart;
+        const items = cart && Array.isArray(cart.items) ? cart.items : [];
+    %>
+
+    <main id="conteudo" class="main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Você está em">
+                <ol class="breadcrumb__list">
+                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Início</a></li>
+                    <li class="breadcrumb__item" aria-current="page">Carrinho</li>
+                </ol>
+            </nav>
+
+            <header class="page-header">
+                <h1 class="page-header__title">Carrinho</h1>
+            </header>
+
+            <% if (items.length === 0) { %>
+                <div class="empty-state">
+                    <svg class="empty-state__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.4a1 1 0 0 0 1-.8L21 8H6.2" fill="none"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="9" cy="20" r="1.5" fill="currentColor" />
+                        <circle cx="18" cy="20" r="1.5" fill="currentColor" />
+                    </svg>
+                    <p class="empty-state__text">Seu carrinho está vazio.</p>
+                    <a class="button button--primary" href="/produtos">Ver produtos</a>
+                </div>
+            <% } else { %>
+                <div class="cart">
+                    <section class="cart__items" aria-labelledby="itens-titulo">
+                        <h2 class="visually-hidden" id="itens-titulo">Itens do carrinho</h2>
+                        <ul class="cart-list">
+                            <% for (const item of items) { %>
+                                <li class="cart-item">
+                                    <div class="cart-item__info">
+                                        <a class="cart-item__name" href="/produtos/<%= item.product.slug %>"><%= item.product.name %></a>
+                                        <p class="cart-item__meta">SKU <%= item.product.sku %></p>
+                                        <p class="cart-item__price">
+                                            <%= item.product.priceFormatted %>
+                                            / <%= unitLabels[item.product.unit] || item.product.unit %>
+                                        </p>
+                                        <% if (item.product.isAvailable === false) { %>
+                                            <p class="badge badge--muted">Esgotado</p>
+                                        <% } %>
+                                    </div>
+
+                                    <form class="cart-item__quantity" action="/carrinho/itens/<%= item.product.id %>/atualizar" method="post">
+                                        <% if (locals.csrfToken) { %>
+                                            <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                                        <% } %>
+                                        <label class="field__label" for="qtd-<%= item.product.id %>">Quantidade</label>
+                                        <div class="cart-item__quantity-row">
+                                            <input class="field__input cart-item__input" type="number"
+                                                id="qtd-<%= item.product.id %>" name="quantity" value="<%= item.quantity %>"
+                                                min="1" max="9999" step="1" inputmode="numeric" required>
+                                            <button class="button button--outline button--small" type="submit">
+                                                Atualizar<span class="visually-hidden"> quantidade de <%= item.product.name %></span>
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    <p class="cart-item__subtotal">
+                                        <span class="cart-item__subtotal-label">Subtotal</span>
+                                        <%= item.subtotalFormatted %>
+                                    </p>
+
+                                    <form class="cart-item__remove" action="/carrinho/itens/<%= item.product.id %>/remover" method="post">
+                                        <% if (locals.csrfToken) { %>
+                                            <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                                        <% } %>
+                                        <button class="button button--link" type="submit">
+                                            Remover<span class="visually-hidden"> <%= item.product.name %></span>
+                                        </button>
+                                    </form>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </section>
+
+                    <aside class="cart__summary card" aria-labelledby="resumo-titulo">
+                        <h2 class="card__title" id="resumo-titulo">Resumo</h2>
+                        <dl class="summary">
+                            <div class="summary__row">
+                                <dt>Itens</dt>
+                                <dd><%= cart.itemCount != null ? cart.itemCount : items.length %></dd>
+                            </div>
+                            <div class="summary__row summary__row--total">
+                                <dt>Total</dt>
+                                <dd><%= cart.totalFormatted %></dd>
+                            </div>
+                        </dl>
+                        <a class="button button--accent button--block" href="/checkout">Finalizar compra</a>
+                        <a class="button button--link button--block" href="/produtos">Continuar comprando</a>
+                    </aside>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

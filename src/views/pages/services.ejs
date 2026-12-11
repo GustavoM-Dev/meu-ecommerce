@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <%#
+      Rota esperada: GET /servicos
+      Recebe: title
+      Opcional: locals.services (lista no mesmo formato dos produtos, ex.: produtos com type "service")
+    %>
+    <main id="conteudo" class="main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Você está em">
+                <ol class="breadcrumb__list">
+                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Início</a></li>
+                    <li class="breadcrumb__item" aria-current="page">Serviços</li>
+                </ol>
+            </nav>
+
+            <header class="page-header">
+                <h1 class="page-header__title">Serviços</h1>
+                <p class="page-header__subtitle">
+                    Além da venda de componentes, a JKJ oferece serviços técnicos. [a preencher]
+                </p>
+            </header>
+
+            <% if (Array.isArray(locals.services) && locals.services.length > 0) { %>
+                <ul class="product-grid">
+                    <% for (const product of locals.services) { %>
+                        <li class="product-grid__item">
+                            <%- include('../partials/product-card', { product }) %>
+                        </li>
+                    <% } %>
+                </ul>
+            <% } else { %>
+                <div class="empty-state">
+                    <p class="empty-state__text">Nenhum serviço disponível no momento.</p>
+                    <a class="button button--primary" href="/contato">Solicitar orçamento</a>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>

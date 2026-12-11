@@ -1,0 +1,65 @@
+<%#
+  Cabeçalho do site: marca, ações (conta e carrinho) e menu principal.
+  Opcional: locals.cartCount (número de itens no carrinho).
+  No celular o menu é recolhido pelo /js/menu.js; sem JS ele fica sempre visível.
+%>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="site-header" data-header>
+    <div class="site-header__inner container">
+        <a class="brand" href="/" aria-label="JKJ Componentes Eletrônicos, página inicial">
+            <svg class="brand__icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <rect x="8" y="8" width="16" height="16" rx="2" fill="currentColor" />
+                <path d="M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="12.5" cy="12.5" r="1.5" fill="#fff" />
+            </svg>
+            <span class="brand__text">
+                <span class="brand__name">JKJ</span>
+                <span class="brand__tagline">Componentes Eletrônicos</span>
+            </span>
+        </a>
+
+        <div class="site-header__actions">
+            <a class="icon-link" href="/conta">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2" />
+                    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" />
+                </svg>
+                <span class="icon-link__label">Conta</span>
+            </a>
+
+            <a class="icon-link" href="/carrinho">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.4a1 1 0 0 0 1-.8L21 8H6.2" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="9" cy="20" r="1.5" fill="currentColor" />
+                    <circle cx="18" cy="20" r="1.5" fill="currentColor" />
+                </svg>
+                <span class="icon-link__label">Carrinho</span>
+                <% if (locals.cartCount) { %>
+                    <span class="icon-link__badge"><%= locals.cartCount %><span class="visually-hidden"> itens</span></span>
+                <% } %>
+            </a>
+
+            <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="menu-principal"
+                data-menu-toggle>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <span class="visually-hidden" data-menu-label>Abrir menu</span>
+            </button>
+        </div>
+
+        <nav class="site-nav" id="menu-principal" aria-label="Menu principal">
+            <ul class="site-nav__list">
+                <li><a class="site-nav__link" href="/">Início</a></li>
+                <li><a class="site-nav__link" href="/produtos">Produtos</a></li>
+                <li><a class="site-nav__link" href="/servicos">Serviços</a></li>
+                <li><a class="site-nav__link" href="/sobre">Sobre</a></li>
+                <li><a class="site-nav__link" href="/contato">Contato</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>

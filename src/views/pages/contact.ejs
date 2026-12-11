@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+    <%#
+      Rota esperada: GET /contato e POST /contato
+      Recebe: title
+      Opcionais:
+        locals.success   (texto) mensagem após envio
+        locals.errors    (lista de textos) erros de validação
+        locals.values    ({ name, email, phone, subject, message }) para manter o que foi digitado
+        locals.csrfToken
+    %>
+    <% const values = locals.values || {}; %>
+
+    <main id="conteudo" class="main">
+        <div class="container">
+            <nav class="breadcrumb" aria-label="Você está em">
+                <ol class="breadcrumb__list">
+                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Início</a></li>
+                    <li class="breadcrumb__item" aria-current="page">Contato</li>
+                </ol>
+            </nav>
+
+            <header class="page-header">
+                <h1 class="page-header__title">Contato</h1>
+                <p class="page-header__subtitle">Dúvidas, orçamentos ou pedidos de componentes: fale com a gente.</p>
+            </header>
+
+            <div class="two-columns">
+                <section class="card" aria-labelledby="formulario-titulo">
+                    <h2 class="card__title" id="formulario-titulo">Envie uma mensagem</h2>
+
+                    <% if (locals.success) { %>
+                        <p class="alert alert--success" role="status"><%= locals.success %></p>
+                    <% } %>
+
+                    <% if (Array.isArray(locals.errors) && locals.errors.length > 0) { %>
+                        <div class="alert alert--error" role="alert">
+                            <p class="alert__title">Corrija os itens abaixo:</p>
+                            <ul class="alert__list">
+                                <% for (const error of locals.errors) { %>
+                                    <li><%= error %></li>
+                                <% } %>
+                            </ul>
+                        </div>
+                    <% } %>
+
+                    <form class="form" action="/contato" method="post">
+                        <% if (locals.csrfToken) { %>
+                            <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                        <% } %>
+
+                        <div class="field">
+                            <label class="field__label" for="contato-nome">Nome</label>
+                            <input class="field__input" type="text" id="contato-nome" name="name"
+                                value="<%= values.name || '' %>" autocomplete="name" maxlength="100" required>
+                        </div>
+
+                        <div class="form__row">
+                            <div class="field">
+                                <label class="field__label" for="contato-email">E-mail</label>
+                                <input class="field__input" type="email" id="contato-email" name="email"
+                                    value="<%= values.email || '' %>" autocomplete="email" maxlength="150" required>
+                            </div>
+
+                            <div class="field">
+                                <label class="field__label" for="contato-telefone">
+                                    Telefone <span class="field__optional">(opcional)</span>
+                                </label>
+                                <input class="field__input" type="tel" id="contato-telefone" name="phone"
+                                    value="<%= values.phone || '' %>" autocomplete="tel" maxlength="20">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label class="field__label" for="contato-assunto">Assunto</label>
+                            <input class="field__input" type="text" id="contato-assunto" name="subject"
+                                value="<%= values.subject || '' %>" maxlength="150" required>
+                        </div>
+
+                        <div class="field">
+                            <label class="field__label" for="contato-mensagem">Mensagem</label>
+                            <textarea class="field__input field__input--textarea" id="contato-mensagem" name="message"
+                                rows="6" maxlength="2000" required><%= values.message || '' %></textarea>
+                        </div>
+
+                        <button class="button button--primary" type="submit">Enviar mensagem</button>
+                    </form>
+                </section>
+
+                <section class="card card--muted" aria-labelledby="canais-titulo">
+                    <h2 class="card__title" id="canais-titulo">Outros canais</h2>
+                    <dl class="info-list">
+                        <div class="info-list__item">
+                            <dt>Telefone / WhatsApp</dt>
+                            <dd>[a preencher]</dd>
+                        </div>
+                        <div class="info-list__item">
+                            <dt>E-mail</dt>
+                            <dd>[a preencher]</dd>
+                        </div>
+                        <div class="info-list__item">
+                            <dt>Endereço</dt>
+                            <dd>[a preencher]</dd>
+                        </div>
+                        <div class="info-list__item">
+                            <dt>Horário de atendimento</dt>
+                            <dd>[a preencher]</dd>
+                        </div>
+                    </dl>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+</body>
+
+</html>
