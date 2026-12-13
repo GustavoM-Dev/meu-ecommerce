@@ -50,7 +50,7 @@ Product.init(
             allowNull: false,
         },
         unit: {
-            type: DataTypes.ENUM('un', 'm', 'kit'),
+            type: DataTypes.ENUM('un', 'm', 'kit', 'h'),
             allowNull: false,
             defaultValue: 'un',
         },

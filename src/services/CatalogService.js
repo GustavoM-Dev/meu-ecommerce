@@ -4,7 +4,7 @@ const PRODUCTS_PER_PAGE = 24;
 
 // Allowlist: só as colunas que a listagem realmente precisa.
 const LIST_ATTRIBUTE = [
-    'id', 'name', 'slug', 'sku', 'manufacturer', 'price', 'unit',
+    'id', 'name', 'slug', 'sku', 'manufacturer', 'price', 'unit', 'type',
     'trackStock', 'stockQuantity', 'minOrderQuantity',
 ];
 
@@ -35,7 +35,7 @@ export class CatalogService {
         });
 
         if (!category) return null;
-        
+
         const categoryIds = [category.id, ...category.children.map((child) => child.id)];
         const result = await this.#paginate({ where: { categoryId: categoryIds }, page });
 
@@ -62,7 +62,7 @@ export class CatalogService {
 
     async #paginate({ where, page }) {
         const { count, rows } = await this.#Product.findAndCountAll({
-            where: { ...where, isActive: true },
+            where: { ...where, isActive: true, type: 'product' },
             attributes: LIST_ATTRIBUTE,
             include: [this.#activeCategoryInclude()],
             order: [['name', 'ASC'], ['id', 'ASC']],
@@ -97,7 +97,8 @@ function isAvailable(product) {
 }
 
 function toProductSummary(product) {
-    const priceCents = toHundredths(product.price);
+    const isService = product.type === 'service';
+    const priceCents = isService ? null : toHundredths(product.price);
 
     return {
         id: product.id,
@@ -107,8 +108,8 @@ function toProductSummary(product) {
         manufacturer: product.manufacturer,
         unit: product.unit,
         priceCents,
-        priceFormatted: formatBRL(priceCents),
-        isAvailable: isAvailable(product),
+        priceFormatted: isService ? null : formatBRL(priceCents),
+        isAvailable: isService ? NULL : isAvailable(product),
         category: { name: product.category.name, slug: product.category.slug },
     };
 }
