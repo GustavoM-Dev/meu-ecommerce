@@ -1,6 +1,6 @@
 # JKJ Componentes Eletrônicos: loja virtual
 
-Loja virtual da **JKJ Componentes Eletrônicos**, com venda de componentes eletrônicos e serviços como montagem e crimpagem de cabos.
+Loja virtual da **JKJ Componentes Eletrônicos**, com venda de componentes eletrônicos e serviços técnicos sob orçamento (automação residencial, Arduino e eletricista).
 
 ## Tecnologias
 
@@ -124,6 +124,8 @@ Rota → Controller → Service → Model → View
 
 - **As tabelas são criadas e alteradas apenas pelo MySQL Workbench.** **NUNCA** use `sequelize.sync()`: com `force: true` ele apaga as tabelas e todos os dados. Os models apenas refletem a estrutura que já existe no banco.
 - **Valores monetários e quantidades `DECIMAL` são convertidos para inteiros (centésimos)** antes de qualquer cálculo (ex.: `"10.90"` → `1090`), para evitar erros de ponto flutuante. A conversão e a formatação em reais ficam em `src/utils/money.js`.
+- **Serviços não entram no carrinho.** Todos são sob orçamento, e a validação é feita no servidor. A tela apenas deixa de oferecer a opção.
+- **O preço de serviço é apenas referência interna** e nunca é enviado ao navegador: para `type: "service"`, o backend envia `priceCents`, `priceFormatted` e `isAvailable` como `null`.
 - **Vulnerabilidade conhecida no `npm audit`:** o `npm audit` aponta uma vulnerabilidade moderada no pacote `uuid`, dependência interna do Sequelize ([GHSA-w5hq-g745-h8pq](https://github.com/advisories/GHSA-w5hq-g745-h8pq)). Ela afeta apenas as funções v3/v5/v6 quando o chamador informa um buffer, caminho que este projeto não usa. O risco foi avaliado e aceito; reavalie periodicamente com `npm audit`.
   **NÃO execute `npm audit fix --force`**: ele faria downgrade do Sequelize para a versão 3.
 

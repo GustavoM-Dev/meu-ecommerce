@@ -1,9 +1,13 @@
 <%#
-  Card de produto da listagem.
+  Card de produto ou serviço da listagem.
   Uso: include('../partials/product-card', { product })
-  product: { name, slug, sku, manufacturer, unit, priceFormatted, isAvailable, category: { name, slug } }
+  product: { name, slug, sku, manufacturer, unit, type, priceFormatted, isAvailable, category: { name, slug } }
+  Serviços (type "service") são sob orçamento: sem preço, disponibilidade nem carrinho.
 %>
-<% const cardUnitLabels = { un: 'un', m: 'metro', kit: 'kit' }; %>
+<%
+    const cardUnitLabels = { un: '/ un', m: '/ metro', kit: '/ kit', h: 'por hora' };
+    const cardIsService = product.type === 'service';
+%>
 <article class="product-card">
     <a class="product-card__media" href="/produtos/<%= product.slug %>" tabindex="-1" aria-hidden="true">
         <svg class="product-card__placeholder" viewBox="0 0 48 48" focusable="false">
@@ -14,7 +18,7 @@
     </a>
 
     <div class="product-card__body">
-        <% if (product.category) { %>
+        <% if (product.category && !cardIsService) { %>
             <a class="product-card__category" href="/categorias/<%= product.category.slug %>"><%= product.category.name %></a>
         <% } %>
 
@@ -27,14 +31,19 @@
         </p>
 
         <div class="product-card__footer">
-            <p class="product-card__price">
-                <%= product.priceFormatted %>
-                <span class="product-card__unit">/ <%= cardUnitLabels[product.unit] || product.unit %></span>
-            </p>
-            <% if (product.isAvailable) { %>
-                <span class="badge badge--success">Disponível</span>
+            <% if (cardIsService) { %>
+                <span class="badge badge--quote">Sob orçamento</span>
+                <a class="button button--primary button--small product-card__action" href="/contato?servico=<%= encodeURIComponent(product.slug) %>">Solicitar orçamento<span class="visually-hidden"> de <%= product.name %></span></a>
             <% } else { %>
-                <span class="badge badge--muted">Esgotado</span>
+                <p class="product-card__price">
+                    <%= product.priceFormatted %>
+                    <span class="product-card__unit"><%= cardUnitLabels[product.unit] || product.unit %></span>
+                </p>
+                <% if (product.isAvailable) { %>
+                    <span class="badge badge--success">Disponível</span>
+                <% } else if (product.isAvailable === false) { %>
+                    <span class="badge badge--muted">Esgotado</span>
+                <% } %>
             <% } %>
         </div>
     </div>

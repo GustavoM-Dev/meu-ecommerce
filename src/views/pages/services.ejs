@@ -11,7 +11,8 @@
     <%#
       Rota esperada: GET /servicos
       Recebe: title
-      Opcional: locals.services (lista no mesmo formato dos produtos, ex.: produtos com type "service")
+      Opcional: locals.services (lista no mesmo formato dos produtos, com type "service")
+      Todos os serviços são sob orçamento: sem preço e sem carrinho.
     %>
     <main id="conteudo" class="main">
         <div class="container">
@@ -25,11 +26,44 @@
             <header class="page-header">
                 <h1 class="page-header__title">Serviços</h1>
                 <p class="page-header__subtitle">
-                    Além da venda de componentes, a JKJ oferece serviços técnicos. [a preencher]
+                    Além de vender componentes, a JKJ realiza automação residencial, projetos com Arduino e serviços
+                    de eletricista, todos sob orçamento. Conte o que você precisa e combinamos os detalhes por
+                    WhatsApp ou telefone.
                 </p>
             </header>
 
+            <section class="page-section" aria-labelledby="tipos-titulo">
+                <h2 class="section__title" id="tipos-titulo">O que fazemos</h2>
+                <ul class="feature-grid">
+                    <li class="feature">
+                        <svg class="feature__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <h3 class="feature__title">Automação residencial</h3>
+                        <p class="feature__text">Automação para a sua casa, incluindo Alexa.</p>
+                    </li>
+                    <li class="feature">
+                        <svg class="feature__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <h3 class="feature__title">Projetos com Arduino</h3>
+                        <p class="feature__text">Automação e projetos com Arduino.</p>
+                    </li>
+                    <li class="feature">
+                        <svg class="feature__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linejoin="round" />
+                        </svg>
+                        <h3 class="feature__title">Eletricista</h3>
+                        <p class="feature__text">Serviços de eletricista.</p>
+                    </li>
+                </ul>
+            </section>
+
             <% if (Array.isArray(locals.services) && locals.services.length > 0) { %>
+                <h2 class="section__title">Solicite um orçamento</h2>
                 <ul class="product-grid">
                     <% for (const product of locals.services) { %>
                         <li class="product-grid__item">
@@ -38,8 +72,9 @@
                     <% } %>
                 </ul>
             <% } else { %>
-                <div class="empty-state">
-                    <p class="empty-state__text">Nenhum serviço disponível no momento.</p>
+                <div class="cta cta--boxed">
+                    <h2 class="cta__title">Precisa de um desses serviços?</h2>
+                    <p class="cta__text">Fale com a gente e peça o seu orçamento.</p>
                     <a class="button button--primary" href="/contato">Solicitar orçamento</a>
                 </div>
             <% } %>

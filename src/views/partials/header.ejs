@@ -1,6 +1,8 @@
 <%#
-  Cabeçalho do site: marca, ações (conta e carrinho) e menu principal.
-  Opcional: locals.cartCount (número de itens no carrinho).
+  Cabeçalho do site: marca, pesquisa, ações (conta e carrinho) e menu principal.
+  Opcionais: locals.cartCount (número de itens no carrinho)
+             locals.search (texto pesquisado, para manter no campo)
+  A pesquisa envia GET /produtos?busca=texto.
   No celular o menu é recolhido pelo /js/menu.js; sem JS ele fica sempre visível.
 %>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -19,6 +21,19 @@
                 <span class="brand__tagline">Componentes Eletrônicos</span>
             </span>
         </a>
+
+        <form class="search-form" action="/produtos" method="get" role="search">
+            <label class="visually-hidden" for="busca">Pesquisar produtos</label>
+            <input class="search-form__input" type="search" id="busca" name="busca" value="<%= locals.search || '' %>"
+                placeholder="Pesquisar produtos" maxlength="100" autocomplete="off" required>
+            <button class="search-form__button" type="submit">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l5 5" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <span class="visually-hidden">Pesquisar</span>
+            </button>
+        </form>
 
         <div class="site-header__actions">
             <a class="icon-link" href="/conta">

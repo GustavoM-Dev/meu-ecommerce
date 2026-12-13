@@ -9,8 +9,8 @@
     <%- include('../partials/header') %>
 
     <%
-        const unitLabels = { un: 'un', m: 'metro', kit: 'kit' };
-        const quantityLabels = { un: 'unidades', m: 'metros', kit: 'kits' };
+        const unitLabels = { un: '/ un', m: '/ metro', kit: '/ kit', h: 'por hora' };
+        const quantityLabels = { un: 'unidades', m: 'metros', kit: 'kits', h: 'horas' };
         const isService = product.type === 'service';
         const specs = product.specifications && typeof product.specifications === 'object'
             ? Object.entries(product.specifications)
@@ -22,11 +22,16 @@
             <nav class="breadcrumb" aria-label="Você está em">
                 <ol class="breadcrumb__list">
                     <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Início</a></li>
-                    <li class="breadcrumb__item"><a class="breadcrumb__link" href="/produtos">Produtos</a></li>
-                    <% if (product.category) { %>
-                        <li class="breadcrumb__item">
-                            <a class="breadcrumb__link" href="/categorias/<%= product.category.slug %>"><%= product.category.name %></a>
-                        </li>
+                    <%# As páginas de categoria listam só produtos, por isso o serviço aponta para /servicos. %>
+                    <% if (isService) { %>
+                        <li class="breadcrumb__item"><a class="breadcrumb__link" href="/servicos">Serviços</a></li>
+                    <% } else { %>
+                        <li class="breadcrumb__item"><a class="breadcrumb__link" href="/produtos">Produtos</a></li>
+                        <% if (product.category) { %>
+                            <li class="breadcrumb__item">
+                                <a class="breadcrumb__link" href="/categorias/<%= product.category.slug %>"><%= product.category.name %></a>
+                            </li>
+                        <% } %>
                     <% } %>
                     <li class="breadcrumb__item" aria-current="page"><%= product.name %></li>
                 </ol>
@@ -42,7 +47,7 @@
                 </div>
 
                 <div class="product__info">
-                    <% if (product.category) { %>
+                    <% if (product.category && !isService) { %>
                         <a class="product__category" href="/categorias/<%= product.category.slug %>"><%= product.category.name %></a>
                     <% } %>
 
@@ -68,39 +73,47 @@
                     </dl>
 
                     <div class="product__buy">
-                        <p class="product__price">
-                            <%= product.priceFormatted %>
-                            <span class="product__unit">/ <%= unitLabels[product.unit] || product.unit %></span>
-                        </p>
-
-                        <% if (product.isAvailable) { %>
-                            <p class="badge badge--success">Disponível</p>
-
-                            <%# Envia apenas o identificador e a quantidade. O preço é sempre definido pelo servidor. %>
-                            <form class="buy-form" action="/carrinho/itens" method="post">
-                                <% if (locals.csrfToken) { %>
-                                    <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
-                                <% } %>
-                                <input type="hidden" name="productId" value="<%= product.id %>">
-
-                                <div class="field buy-form__quantity">
-                                    <label class="field__label" for="quantidade">
-                                        Quantidade (<%= quantityLabels[product.unit] || product.unit %>)
-                                    </label>
-                                    <input class="field__input" type="number" id="quantidade" name="quantity"
-                                        value="1" min="1" max="9999" step="1" inputmode="numeric" required>
-                                </div>
-
-                                <button class="button button--accent buy-form__submit" type="submit">
-                                    <%= isService ? 'Contratar serviço' : 'Adicionar ao carrinho' %>
-                                </button>
-                            </form>
-                        <% } else { %>
-                            <p class="badge badge--muted">Esgotado</p>
+                        <% if (isService) { %>
+                            <p class="badge badge--quote">Sob orçamento</p>
                             <p class="product__notice">
-                                Este item está indisponível no momento.
-                                <a href="/contato">Fale com a gente</a> para saber a previsão.
+                                Conte o que você precisa. Valores e agendamento são combinados por WhatsApp ou telefone.
                             </p>
+                            <a class="button button--accent" href="/contato?servico=<%= encodeURIComponent(product.slug) %>">Solicitar orçamento</a>
+                        <% } else { %>
+                            <p class="product__price">
+                                <%= product.priceFormatted %>
+                                <span class="product__unit"><%= unitLabels[product.unit] || product.unit %></span>
+                            </p>
+
+                            <% if (product.isAvailable) { %>
+                                <p class="badge badge--success">Disponível</p>
+
+                                <%# Envia apenas o identificador e a quantidade. O preço é sempre definido pelo servidor. %>
+                                <form class="buy-form" action="/carrinho/itens" method="post">
+                                    <% if (locals.csrfToken) { %>
+                                        <input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
+                                    <% } %>
+                                    <input type="hidden" name="productId" value="<%= product.id %>">
+
+                                    <div class="field buy-form__quantity">
+                                        <label class="field__label" for="quantidade">
+                                            Quantidade (<%= quantityLabels[product.unit] || product.unit %>)
+                                        </label>
+                                        <input class="field__input" type="number" id="quantidade" name="quantity"
+                                            value="1" min="1" max="9999" step="1" inputmode="numeric" required>
+                                    </div>
+
+                                    <button class="button button--accent buy-form__submit" type="submit">
+                                        Adicionar ao carrinho
+                                    </button>
+                                </form>
+                            <% } else if (product.isAvailable === false) { %>
+                                <p class="badge badge--muted">Esgotado</p>
+                                <p class="product__notice">
+                                    Este item está indisponível no momento.
+                                    <a href="/contato">Fale com a gente</a> para saber a previsão.
+                                </p>
+                            <% } %>
                         <% } %>
                     </div>
                 </div>

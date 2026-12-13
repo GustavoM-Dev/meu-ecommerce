@@ -23,7 +23,7 @@
       Todos os valores (subtotal e total) vêm prontos do servidor.
     %>
     <%
-        const unitLabels = { un: 'un', m: 'metro', kit: 'kit' };
+        const unitLabels = { un: '/ un', m: '/ metro', kit: '/ kit', h: 'por hora' };
         const cart = locals.cart;
         const items = cart && Array.isArray(cart.items) ? cart.items : [];
     %>
@@ -64,7 +64,7 @@
                                         <p class="cart-item__meta">SKU <%= item.product.sku %></p>
                                         <p class="cart-item__price">
                                             <%= item.product.priceFormatted %>
-                                            / <%= unitLabels[item.product.unit] || item.product.unit %>
+                                            <%= unitLabels[item.product.unit] || item.product.unit %>
                                         </p>
                                         <% if (item.product.isAvailable === false) { %>
                                             <p class="badge badge--muted">Esgotado</p>

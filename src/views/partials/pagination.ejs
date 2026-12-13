@@ -8,6 +8,8 @@
     <%
         const current = pagination.page;
         const last = pagination.totalPages;
+        // Mantém o texto pesquisado ao trocar de página (locals.search é opcional).
+        const searchParam = locals.search ? '&busca=' + encodeURIComponent(locals.search) : '';
         const pages = [];
         for (let n = 1; n <= last; n++) {
             if (n === 1 || n === last || Math.abs(n - current) <= 2) pages.push(n);
@@ -17,7 +19,7 @@
     <nav class="pagination" aria-label="Paginação">
         <ul class="pagination__list">
             <% if (current > 1) { %>
-                <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= current - 1 %>" rel="prev">Anterior</a></li>
+                <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= current - 1 %><%= searchParam %>" rel="prev">Anterior</a></li>
             <% } %>
 
             <% for (const n of pages) { %>
@@ -26,12 +28,12 @@
                 <% } else if (n === current) { %>
                     <li><span class="pagination__link pagination__link--current" aria-current="page"><span class="visually-hidden">Página </span><%= n %></span></li>
                 <% } else { %>
-                    <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= n %>"><span class="visually-hidden">Página </span><%= n %></a></li>
+                    <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= n %><%= searchParam %>"><span class="visually-hidden">Página </span><%= n %></a></li>
                 <% } %>
             <% } %>
 
             <% if (current < last) { %>
-                <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= current + 1 %>" rel="next">Próxima</a></li>
+                <li><a class="pagination__link" href="<%= basePath %>?pagina=<%= current + 1 %><%= searchParam %>" rel="next">Próxima</a></li>
             <% } %>
         </ul>
     </nav>
