@@ -1,6 +1,7 @@
 import { app } from './app.js';
 import { env } from './config/env.js';
 import { sequelize } from './config/database.js';
+import { sessionStore } from './config/session.js';
 
 try {
     await sequelize.authenticate();
@@ -25,6 +26,7 @@ server.on('error', (error) => {
 
 async function encerrar() {
     server.close();
+    await sessionStore.close();
     await sequelize.close();
     process.exit(0);
 }
